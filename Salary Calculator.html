@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary Structure & CTC Calculator</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --secondary: #0ea5e9;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Print & Display Employee Info Header */
+    .emp-info-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
+    .emp-info-display div span {
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .input-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+    }
+
+    .form-group small {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 16px 0;
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    .checkbox-group input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Summary highlights */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box {
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .summary-box.ctc {
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .summary-box.takehome {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    .summary-box .title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .summary-box.ctc .title { color: var(--primary); }
+    .summary-box.takehome .title { color: var(--success); }
+
+    .summary-box .amount {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+
+    .summary-box .subtext {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Table styling */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    tr.total-row {
+      font-weight: 700;
+      background-color: #f8fafc;
+    }
+
+    tr.total-row.highlight-ctc {
+      background-color: #eff6ff;
+      color: var(--primary);
+    }
+
+    tr.total-row.highlight-net {
+      background-color: #f0fdf4;
+      color: var(--success);
+    }
+
+    .remarks-col {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .emp-info-display {
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+        margin-bottom: 14px;
+      }
+
+      table {
+        font-size: 10.5pt;
+      }
+
+      th, td {
+        padding: 6px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <header>
+      <h1>Salary Calculation Breakdown</h1>
+      <p>Monthly & Annual Compensation Structure</p>
+    </header>
+
+    <!-- Inputs Section -->
+    <div class="no-print">
+      <div class="input-grid">
+        <div class="form-group">
+          <label for="empName">Employee Name</label>
+          <input type="text" id="empName" placeholder="e.g. John Doe" oninput="updateInfo()" />
+        </div>
+        <div class="form-group">
+          <label for="empDesig">Designation</label>
+          <input type="text" id="empDesig" placeholder="e.g. Senior Engineer" oninput="updateInfo()" />
+        </div>
+      </div>
+
+      <div class="input-grid">
+        <div class="form-group">
+          <label for="basicPay">Basic Pay / Month (₹)</label>
+          <input type="number" id="basicPay" value="13325" min="0" step="1" oninput="calculateSalary()" />
+          <small>Min. wage reference: ₹13,325/-</small>
+        </div>
+
+        <div class="form-group">
+          <label for="specialAllowance">Special Allowance / Month (₹)</label>
+          <input type="number" id="specialAllowance" value="0" min="0" step="1" oninput="calculateSalary()" />
+          <small>Flexible component</small>
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="esicApplicable" checked onchange="calculateSalary()" />
+        <label for="esicApplicable">Enable ESIC Deduction & Contribution</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="window.print()">
+          🖨️ Print / Save as PDF
+        </button>
+      </div>
+      <hr style="margin: 20px 0; border: none; border-top: 1px dashed var(--border);" />
+    </div>
+
+    <!-- Employee Details Header (Visible in print and view) -->
+    <div class="emp-info-display" id="empInfoBox">
+      <div><span>Employee:</span> <strong id="dispEmpName">-</strong></div>
+      <div><span>Designation:</span> <strong id="dispEmpDesig">-</strong></div>
+    </div>
+
+    <!-- Highlights -->
+    <div class="summary-grid">
+      <div class="summary-box ctc">
+        <div class="title">Total Fixed CTC (B)</div>
+        <div class="amount" id="cardCtcMonthly">₹0</div>
+        <div class="subtext"><span id="cardCtcAnnual">₹0</span> / year</div>
+      </div>
+      <div class="summary-box takehome">
+        <div class="title">Net Take Home (D)</div>
+        <div class="amount" id="cardNetMonthly">₹0</div>
+        <div class="subtext"><span id="cardNetAnnual">₹0</span> / year</div>
+      </div>
+    </div>
+
+    <!-- Detailed Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-center" style="width: 8%;">Sr.</th>
+            <th style="width: 42%;">Components</th>
+            <th class="text-right" style="width: 25%;">Monthly (₹)</th>
+            <th class="text-right" style="width: 25%;">Annual (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Group A: Gross Salary -->
+          <tr>
+            <td class="text-center">A1</td>
+            <td>Basic Pay</td>
+            <td class="text-right" id="valA1_M">0</td>
+            <td class="text-right" id="valA1_A">0</td>
+          </tr>
+          <tr>
+            <td class="text-center">A2</td>
+            <td>Special Allowance*</td>
+            <td class="text-right" id="valA2_M">0</td>
+            <td class="text-right" id="valA2_A">0</td>
+          </tr>
+          <tr>
+            <td class="text-center">A4</td>
+            <td>Statutory Bonus <small class="remarks-col">(8.33% of Basic)</small></td>
+            <td class="text-right" id="valA4_M">0</td>
+            <td class="text-right" id="valA4_A">0</td>
+          </tr>
+          <tr class="total-row">
+            <td class="text-center">A</td>
+            <td>Total Gross Salary</td>
+            <td class="text-right" id="valA_M">0</td>
+            <td class="text-right" id="valA_A">0</td>
+          </tr>
+
+          <!-- Group B: Company Contributions -->
+          <tr>
+            <td class="text-center">B1</td>
+            <td>Company Contribution to Provident Fund <small class="remarks-col">(12% of Basic, max 1800)</small></td>
+            <td class="text-right" id="valB1_M">0</td>
+            <td class="text-right" id="valB1_A">0</td>
+          </tr>
+          <tr>
+            <td class="text-center">B2</td>
+            <td>Company Contribution to ESIC <small class="remarks-col">(3.25% of Basic)</small></td>
+            <td class="text-right" id="valB2_M">0</td>
+            <td class="text-right" id="valB2_A">0</td>
+          </tr>
+          <tr class="total-row highlight-ctc">
+            <td class="text-center">B</td>
+            <td>Total Fixed Salary (Total CTC)</td>
+            <td class="text-right" id="valB_M">0</td>
+            <td class="text-right" id="valB_A">0</td>
+          </tr>
+
+          <!-- Group C: Deductions -->
+          <tr>
+            <td class="text-center">C1</td>
+            <td>Employee PF Contribution <small class="remarks-col">(12% of Basic)</small></td>
+            <td class="text-right" id="valC1_M">0</td>
+            <td class="text-right" id="valC1_A">0</td>
+          </tr>
+          <tr>
+            <td class="text-center">C2</td>
+            <td>Employee ESIC Contribution <small class="remarks-col">(0.75% of Basic)</small></td>
+            <td class="text-right" id="valC2_M">0</td>
+            <td class="text-right" id="valC2_A">0</td>
+          </tr>
+          <tr>
+            <td class="text-center">C3</td>
+            <td>Professional Tax* <small class="remarks-col">(₹200 if Gross > ₹12,000)</small></td>
+            <td class="text-right" id="valC3_M">0</td>
+            <td class="text-right" id="valC3_A">0</td>
+          </tr>
+          <tr class="total-row">
+            <td class="text-center">C</td>
+            <td>Total Deductions</td>
+            <td class="text-right" id="valC_M">0</td>
+            <td class="text-right" id="valC_A">0</td>
+          </tr>
+
+          <!-- Group D: Net Take Home -->
+          <tr class="total-row highlight-net">
+            <td class="text-center">D</td>
+            <td>Net Take Home (A - C)</td>
+            <td class="text-right" id="valD_M">0</td>
+            <td class="text-right" id="valD_A">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateInfo() {
+    const name = document.getElementById('empName').value.trim();
+    const desig = document.getElementById('empDesig').value.trim();
+
+    document.getElementById('dispEmpName').textContent = name || 'N/A';
+    document.getElementById('dispEmpDesig').textContent = desig || 'N/A';
+  }
+
+  function formatINR(val) {
+    return Number(val).toLocaleString('en-IN', {
+      maximumFractionDigits: 0
+    });
+  }
+
+  function calculateSalary() {
+    const basic = Math.max(0, parseFloat(document.getElementById('basicPay').value) || 0);
+    const specialAllowance = Math.max(0, parseFloat(document.getElementById('specialAllowance').value) || 0);
+    const esicEnabled = document.getElementById('esicApplicable').checked;
+
+    // A4: Statutory Bonus = ROUND(Basic * 8.33%, 0)
+    const statutoryBonus = Math.round(basic * 0.0833);
+
+    // A: Total Gross Salary = A1 + A2 + A4
+    const totalGross = basic + specialAllowance + statutoryBonus;
+
+    // B1: Company PF = MIN(1800, ROUND(Basic * 12%, 0))
+    const companyPF = Math.min(1800, Math.round(basic * 0.12));
+
+    // B2: Company ESIC = CEILING(FLOOR(Basic * 3.25, 1) / 100, 1)
+    let companyESIC = 0;
+    if (esicEnabled) {
+      companyESIC = Math.ceil(Math.floor(basic * 3.25) / 100);
+    }
+
+    // B: Total Fixed Salary (CTC) = Gross + Company PF + Company ESIC
+    const totalCTC = totalGross + companyPF + companyESIC;
+
+    // C1: Employee PF = Company PF
+    const employeePF = companyPF;
+
+    // C2: Employee ESIC = CEILING(FLOOR(Basic * 0.75, 1) / 100, 1)
+    let employeeESIC = 0;
+    if (esicEnabled) {
+      employeeESIC = Math.ceil(Math.floor(basic * 0.75) / 100);
+    }
+
+    // C3: Professional Tax = IF(Total Gross > 12000, 200, 0)
+    const profTax = totalGross > 12000 ? 200 : 0;
+
+    // C: Total Deductions = C1 + C2 + C3
+    const totalDeductions = employeePF + employeeESIC + profTax;
+
+    // D: Net Take Home = Total Gross - Total Deductions
+    const netTakeHome = totalGross - totalDeductions;
+
+    // Update DOM Elements
+    const elements = {
+      'valA1': basic,
+      'valA2': specialAllowance,
+      'valA4': statutoryBonus,
+      'valA': totalGross,
+      'valB1': companyPF,
+      'valB2': companyESIC,
+      'valB': totalCTC,
+      'valC1': employeePF,
+      'valC2': employeeESIC,
+      'valC3': profTax,
+      'valC': totalDeductions,
+      'valD': netTakeHome
+    };
+
+    for (const [key, monthlyVal] of Object.entries(elements)) {
+      document.getElementById(`${key}_M`).textContent = '₹' + formatINR(monthlyVal);
+      document.getElementById(`${key}_A`).textContent = '₹' + formatINR(monthlyVal * 12);
+    }
+
+    // Update Highlights
+    document.getElementById('cardCtcMonthly').textContent = '₹' + formatINR(totalCTC);
+    document.getElementById('cardCtcAnnual').textContent = '₹' + formatINR(totalCTC * 12);
+    document.getElementById('cardNetMonthly').textContent = '₹' + formatINR(netTakeHome);
+    document.getElementById('cardNetAnnual').textContent = '₹' + formatINR(netTakeHome * 12);
+  }
+
+  // Initial Calculation on load
+  window.addEventListener('DOMContentLoaded', () => {
+    updateInfo();
+    calculateSalary();
+  });
+</script>
+
+</body>
+</html>
